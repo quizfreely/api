@@ -1,4 +1,4 @@
-\restrict ka20bqh5DqQwum7ivhvtbF3Y3tHlnULO6bNSrmULKGc9RcceeWJjR8q44t6xl9a
+\restrict KAObI3tD1zHDci0wJmhY2PMsWaxJTDQXPUCFzLh1PsvbT2eCygHsAx4pskE0UHP
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -633,10 +633,24 @@ ALTER TABLE ONLY public.terms
 
 
 --
+-- Name: idx_practice_test_questions_term_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_practice_test_questions_term_id ON public.practice_test_questions USING btree (term_id);
+
+
+--
 -- Name: idx_pts_studyset_id; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_pts_studyset_id ON public.practice_test_studysets USING btree (studyset_id);
+
+
+--
+-- Name: idx_review_events_answered_term_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_review_events_answered_term_id ON public.review_events USING btree (answered_term_id);
 
 
 --
@@ -665,6 +679,13 @@ CREATE INDEX idx_review_events_user_id ON public.review_events USING btree (user
 --
 
 CREATE INDEX idx_terms_def_image_key ON public.terms USING btree (def_image_key);
+
+
+--
+-- Name: idx_terms_studyset_id_sort_order; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_terms_studyset_id_sort_order ON public.terms USING btree (studyset_id, sort_order);
 
 
 --
@@ -947,7 +968,7 @@ ALTER TABLE ONLY public.terms
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ka20bqh5DqQwum7ivhvtbF3Y3tHlnULO6bNSrmULKGc9RcceeWJjR8q44t6xl9a
+\unrestrict KAObI3tD1zHDci0wJmhY2PMsWaxJTDQXPUCFzLh1PsvbT2eCygHsAx4pskE0UHP
 
 
 --
@@ -997,4 +1018,7 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('202606301100'),
     ('202607012025'),
     ('202608082030'),
-    ('202610051750');
+    ('202610051750'),
+    ('202611281300'),
+    ('202611281301'),
+    ('202611281302');
