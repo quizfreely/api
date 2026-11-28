@@ -1,4 +1,4 @@
-\restrict mo6n5HdMg4j3S8AH3tebezXeQ3nRiX8FB9dfAHBTImNwcIEbNtcc14L7VAJACVI
+\restrict 83whFDVd6jHDSXv1sXprTo2Q6sIGKnHti0uBIGc8iVGec5pbyfbGSl8UzFHYwZW
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -201,14 +201,14 @@ CREATE TABLE public.folders (
 CREATE TABLE public.fsrs_cards (
     term_id uuid NOT NULL,
     user_id uuid NOT NULL,
-    difficulty double precision NOT NULL,
+    difficulty real NOT NULL,
     due timestamp with time zone NOT NULL,
     lapses integer NOT NULL,
     last_review timestamp with time zone,
     learning_steps integer NOT NULL,
     reps integer NOT NULL,
     scheduled_days integer NOT NULL,
-    stability double precision NOT NULL,
+    stability real NOT NULL,
     state public.fsrs_state NOT NULL
 );
 
@@ -219,15 +219,15 @@ CREATE TABLE public.fsrs_cards (
 
 CREATE TABLE public.fsrs_review_logs (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    term_id uuid,
-    user_id uuid,
-    difficulty double precision NOT NULL,
+    term_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    difficulty real NOT NULL,
     due timestamp with time zone NOT NULL,
     learning_steps integer NOT NULL,
     rating public.fsrs_rating NOT NULL,
     review timestamp with time zone NOT NULL,
     scheduled_days integer NOT NULL,
-    stability double precision NOT NULL,
+    stability real NOT NULL,
     state public.fsrs_state NOT NULL
 );
 
@@ -633,10 +633,24 @@ ALTER TABLE ONLY public.terms
 
 
 --
+-- Name: idx_practice_test_questions_term_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_practice_test_questions_term_id ON public.practice_test_questions USING btree (term_id);
+
+
+--
 -- Name: idx_pts_studyset_id; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_pts_studyset_id ON public.practice_test_studysets USING btree (studyset_id);
+
+
+--
+-- Name: idx_review_events_answered_term_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_review_events_answered_term_id ON public.review_events USING btree (answered_term_id);
 
 
 --
@@ -665,6 +679,13 @@ CREATE INDEX idx_review_events_user_id ON public.review_events USING btree (user
 --
 
 CREATE INDEX idx_terms_def_image_key ON public.terms USING btree (def_image_key);
+
+
+--
+-- Name: idx_terms_studyset_id_sort_order; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_terms_studyset_id_sort_order ON public.terms USING btree (studyset_id, sort_order);
 
 
 --
@@ -732,7 +753,7 @@ ALTER TABLE ONLY public.folders
 --
 
 ALTER TABLE ONLY public.fsrs_cards
-    ADD CONSTRAINT fsrs_cards_term_id_fkey FOREIGN KEY (term_id) REFERENCES public.terms(id);
+    ADD CONSTRAINT fsrs_cards_term_id_fkey FOREIGN KEY (term_id) REFERENCES public.terms(id) ON DELETE CASCADE;
 
 
 --
@@ -740,7 +761,7 @@ ALTER TABLE ONLY public.fsrs_cards
 --
 
 ALTER TABLE ONLY public.fsrs_cards
-    ADD CONSTRAINT fsrs_cards_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id);
+    ADD CONSTRAINT fsrs_cards_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -748,7 +769,7 @@ ALTER TABLE ONLY public.fsrs_cards
 --
 
 ALTER TABLE ONLY public.fsrs_review_logs
-    ADD CONSTRAINT fsrs_review_logs_term_id_fkey FOREIGN KEY (term_id) REFERENCES public.terms(id);
+    ADD CONSTRAINT fsrs_review_logs_term_id_fkey FOREIGN KEY (term_id) REFERENCES public.terms(id) ON DELETE CASCADE;
 
 
 --
@@ -756,7 +777,7 @@ ALTER TABLE ONLY public.fsrs_review_logs
 --
 
 ALTER TABLE ONLY public.fsrs_review_logs
-    ADD CONSTRAINT fsrs_review_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id);
+    ADD CONSTRAINT fsrs_review_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -947,7 +968,7 @@ ALTER TABLE ONLY public.terms
 -- PostgreSQL database dump complete
 --
 
-\unrestrict mo6n5HdMg4j3S8AH3tebezXeQ3nRiX8FB9dfAHBTImNwcIEbNtcc14L7VAJACVI
+\unrestrict 83whFDVd6jHDSXv1sXprTo2Q6sIGKnHti0uBIGc8iVGec5pbyfbGSl8UzFHYwZW
 
 
 --
@@ -996,4 +1017,8 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('202606291100'),
     ('202606301100'),
     ('202607012025'),
-    ('202608082030');
+    ('202608082030'),
+    ('202610051750'),
+    ('202611281300'),
+    ('202611281301'),
+    ('202611281302');
