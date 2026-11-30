@@ -1229,7 +1229,7 @@ func (r *queryResolver) Folder(ctx context.Context, id string) (*model.Folder, e
 // TermCount is the resolver for the termCount field.
 func (r *queryResolver) TermCount(ctx context.Context) (int32, error) {
 	var count int32
-	err := r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM terms").Scan(&count)
+	err := r.DB.QueryRow(ctx, "SELECT total FROM term_count LIMIT 1").Scan(&count)
 	if err != nil {
 		return 0, fmt.Errorf("failed to get total terms count: %w", err)
 	}
@@ -1237,19 +1237,10 @@ func (r *queryResolver) TermCount(ctx context.Context) (int32, error) {
 }
 
 // StudysetCount is the resolver for the studysetCount field.
-func (r *queryResolver) StudysetCount(ctx context.Context, after *string, includePrivate *bool, includeDrafts *bool) (int32, error) {
-	incPrivate := false
-	if includePrivate != nil {
-		incPrivate = *includePrivate
-	}
-	incDrafts := false
-	if includeDrafts != nil {
-		incDrafts = *includeDrafts
-	}
-
+func (r *queryResolver) StudysetCount(ctx context.Context, after *string) (int32, error) {
 	if after == nil {
 		var count int32
-		err := r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE (private = false OR $1 = true) AND (draft = false OR $2 = true)", incPrivate, incDrafts).Scan(&count)
+		err := r.DB.QueryRow(ctx, "SELECT exclude_draft FROM studyset_count LIMIT 1").Scan(&count)
 		if err != nil {
 			return 0, fmt.Errorf("failed to fetch total studysets: %w", err)
 		}
@@ -1262,7 +1253,7 @@ func (r *queryResolver) StudysetCount(ctx context.Context, after *string, includ
 	}
 
 	var count int32
-	err = r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE (private = false OR $1 = true) AND (draft = false OR $2 = true) AND created_at > $3", incPrivate, incDrafts, afterTime).Scan(&count)
+	err = r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE draft = false AND created_at > $1", afterTime).Scan(&count)
 	if err != nil {
 		return 0, fmt.Errorf("failed to fetch studysets after date: %w", err)
 	}
@@ -1270,19 +1261,10 @@ func (r *queryResolver) StudysetCount(ctx context.Context, after *string, includ
 }
 
 // StudysetUpdateCount is the resolver for the studysetUpdateCount field.
-func (r *queryResolver) StudysetUpdateCount(ctx context.Context, after *string, includePrivate *bool, includeDrafts *bool) (int32, error) {
-	incPrivate := false
-	if includePrivate != nil {
-		incPrivate = *includePrivate
-	}
-	incDrafts := false
-	if includeDrafts != nil {
-		incDrafts = *includeDrafts
-	}
-
+func (r *queryResolver) StudysetUpdateCount(ctx context.Context, after *string) (int32, error) {
 	if after == nil {
 		var count int32
-		err := r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE (private = false OR $1 = true) AND (draft = false OR $2 = true)", incPrivate, incDrafts).Scan(&count)
+		err := r.DB.QueryRow(ctx, "SELECT exclude_draft FROM studyset_count LIMIT 1").Scan(&count)
 		if err != nil {
 			return 0, fmt.Errorf("failed to fetch total studysets: %w", err)
 		}
@@ -1295,7 +1277,7 @@ func (r *queryResolver) StudysetUpdateCount(ctx context.Context, after *string, 
 	}
 
 	var count int32
-	err = r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE (private = false OR $1 = true) AND (draft = false OR $2 = true) AND updated_at > $3", incPrivate, incDrafts, afterTime).Scan(&count)
+	err = r.DB.QueryRow(ctx, "SELECT COUNT(*) FROM studysets WHERE draft = false AND updated_at > $1", afterTime).Scan(&count)
 	if err != nil {
 		return 0, fmt.Errorf("failed to fetch studysets updated after date: %w", err)
 	}

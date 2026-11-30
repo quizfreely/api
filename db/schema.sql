@@ -1,4 +1,4 @@
-\restrict KAObI3tD1zHDci0wJmhY2PMsWaxJTDQXPUCFzLh1PsvbT2eCygHsAx4pskE0UHP
+\restrict syxPhVg3lkTP3tx9cvtFX6UD3zJyCVUnqvIfdSDQDjwqQ0OlS3yeBRQ6U7UBxze
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -134,6 +134,113 @@ CREATE TYPE public.subject_category AS ENUM (
     'LA',
     'MATH'
 );
+
+
+--
+-- Name: studyset_count_delete(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.studyset_count_delete() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE studyset_count
+    SET exclude_draft = exclude_draft - (SELECT count(*)
+    FROM old_rows WHERE draft = FALSE);
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: studyset_count_insert(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.studyset_count_insert() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE studyset_count
+    SET exclude_draft = exclude_draft + (SELECT count(*)
+    FROM new_rows WHERE draft = FALSE);
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: studyset_count_truncate(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.studyset_count_truncate() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE studyset_count SET exclude_draft = 0;
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: studyset_count_update(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.studyset_count_update() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE studyset_count
+    SET exclude_draft = exclude_draft
+        + (SELECT count(*) FROM new_rows WHERE draft = FALSE)
+        - (SELECT count(*) FROM old_rows WHERE draft = FALSE);
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: term_count_delete(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.term_count_delete() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE term_count
+    SET total = total - (SELECT count(*) FROM old_rows);
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: term_count_insert(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.term_count_insert() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE term_count
+    SET total = total + (SELECT count(*) FROM new_rows);
+    RETURN NULL;
+END;
+$$;
+
+
+--
+-- Name: term_count_truncate(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.term_count_truncate() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE term_count SET total = 0;
+    RETURN NULL;
+END;
+$$;
 
 
 SET default_tablespace = '';
@@ -346,6 +453,15 @@ CREATE TABLE public.schema_migrations (
 
 
 --
+-- Name: studyset_count; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.studyset_count (
+    exclude_draft bigint DEFAULT 0 NOT NULL
+);
+
+
+--
 -- Name: studysets; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -383,6 +499,15 @@ CREATE TABLE public.subjects (
     id text NOT NULL,
     name text,
     category public.subject_category
+);
+
+
+--
+-- Name: term_count; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.term_count (
+    total bigint DEFAULT 0 NOT NULL
 );
 
 
@@ -696,6 +821,13 @@ CREATE INDEX idx_terms_term_image_key ON public.terms USING btree (term_image_ke
 
 
 --
+-- Name: studyset_count_single_row; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX studyset_count_single_row ON public.studyset_count USING btree ((true));
+
+
+--
 -- Name: studysets_title_trgm_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -710,10 +842,66 @@ CREATE INDEX subject_keywords_trgm_idx ON public.subject_keywords USING gin (key
 
 
 --
+-- Name: term_count_single_row; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX term_count_single_row ON public.term_count USING btree ((true));
+
+
+--
 -- Name: textsearch_title_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX textsearch_title_idx ON public.studysets USING gin (tsvector_title);
+
+
+--
+-- Name: studysets studyset_count_delete; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER studyset_count_delete AFTER DELETE ON public.studysets REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION public.studyset_count_delete();
+
+
+--
+-- Name: studysets studyset_count_insert; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER studyset_count_insert AFTER INSERT ON public.studysets REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.studyset_count_insert();
+
+
+--
+-- Name: studysets studyset_count_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER studyset_count_truncate AFTER TRUNCATE ON public.studysets FOR EACH STATEMENT EXECUTE FUNCTION public.studyset_count_truncate();
+
+
+--
+-- Name: studysets studyset_count_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER studyset_count_update AFTER UPDATE ON public.studysets REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.studyset_count_update();
+
+
+--
+-- Name: terms term_count_delete; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER term_count_delete AFTER DELETE ON public.terms REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION public.term_count_delete();
+
+
+--
+-- Name: terms term_count_insert; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER term_count_insert AFTER INSERT ON public.terms REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION public.term_count_insert();
+
+
+--
+-- Name: terms term_count_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER term_count_truncate AFTER TRUNCATE ON public.terms FOR EACH STATEMENT EXECUTE FUNCTION public.term_count_truncate();
 
 
 --
@@ -968,7 +1156,7 @@ ALTER TABLE ONLY public.terms
 -- PostgreSQL database dump complete
 --
 
-\unrestrict KAObI3tD1zHDci0wJmhY2PMsWaxJTDQXPUCFzLh1PsvbT2eCygHsAx4pskE0UHP
+\unrestrict syxPhVg3lkTP3tx9cvtFX6UD3zJyCVUnqvIfdSDQDjwqQ0OlS3yeBRQ6U7UBxze
 
 
 --
@@ -1021,4 +1209,6 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('202610051750'),
     ('202611281300'),
     ('202611281301'),
-    ('202611281302');
+    ('202611281302'),
+    ('202611291700'),
+    ('202611291701');
