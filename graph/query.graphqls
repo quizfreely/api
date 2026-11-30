@@ -20,8 +20,8 @@ type Query {
     allSubjects: [Subject!]
     folder(id: ID!): Folder
     termCount: Int!
-    studysetCount(after: String, includePrivate: Boolean = false, includeDrafts: Boolean = false): Int!
-    studysetUpdateCount(after: String, includePrivate: Boolean = false, includeDrafts: Boolean = false): Int!
+    studysetCount(after: String): Int!
+    studysetUpdateCount(after: String): Int!
     searchStudysetCount(q: String!): Int!
     myStudysetCount(hideFoldered: Boolean, includeDrafts: Boolean = false): Int!
     mySavedStudysetCount: Int!
