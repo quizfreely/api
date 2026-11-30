@@ -64,3 +64,11 @@ INSERT INTO studyset_count (exclude_draft)
 SELECT count(*) FROM studysets WHERE draft = FALSE;
 
 CREATE UNIQUE INDEX studyset_count_single_row ON studyset_count ((TRUE));
+
+-- migrate:down
+DROP TABLE IF EXISTS studyset_count;
+
+DROP FUNCTION IF EXISTS studyset_count_insert();
+DROP FUNCTION IF EXISTS studyset_count_delete();
+DROP FUNCTION IF EXISTS studyset_count_insert();
+DROP FUNCTION IF EXISTS studyset_count_truncate();
