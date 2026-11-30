@@ -1,4 +1,4 @@
-\restrict shHyEBqUFl3im9NPGvcKQ3AJFJJOSZd1RbwtkGcP3xgEqPgVsteATyObRVxmCai
+\restrict gsREp9NMNC7E9T2LmWDOEiY2N3BGX8LhUEfZExvazBc55a482YV6i2gy0KqaEa1
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -1156,7 +1156,7 @@ ALTER TABLE ONLY public.terms
 -- PostgreSQL database dump complete
 --
 
-\unrestrict shHyEBqUFl3im9NPGvcKQ3AJFJJOSZd1RbwtkGcP3xgEqPgVsteATyObRVxmCai
+\unrestrict gsREp9NMNC7E9T2LmWDOEiY2N3BGX8LhUEfZExvazBc55a482YV6i2gy0KqaEa1
 
 
 --
@@ -1211,4 +1211,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('202611281301'),
     ('202611281302'),
     ('202611291700'),
-    ('202611291701');
+    ('202611291701'),
+    ('202611301600');
