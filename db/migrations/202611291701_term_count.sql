@@ -47,3 +47,10 @@ INSERT INTO term_count (total)
 SELECT count(*) FROM terms;
 
 CREATE UNIQUE INDEX term_count_single_row ON term_count ((TRUE));
+
+-- migrate:down
+DROP TABLE IF EXISTS term_count;
+
+DROP FUNCTION IF EXISTS term_count_insert();
+DROP FUNCTION IF EXISTS term_count_delete();
+DROP FUNCTION IF EXISTS term_count_truncate();
