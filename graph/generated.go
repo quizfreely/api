@@ -197,8 +197,8 @@ type ComplexityRoot struct {
 		SearchStudysetCount           func(childComplexity int, q string) int
 		SearchStudysets               func(childComplexity int, q string, first *int32, after *string, last *int32, before *string) int
 		Studyset                      func(childComplexity int, id string) int
-		StudysetCount                 func(childComplexity int, after *string, includePrivate *bool, includeDrafts *bool) int
-		StudysetUpdateCount           func(childComplexity int, after *string, includePrivate *bool, includeDrafts *bool) int
+		StudysetCount                 func(childComplexity int, after *string) int
+		StudysetUpdateCount           func(childComplexity int, after *string) int
 		Studysets                     func(childComplexity int, ids []string) int
 		Subject                       func(childComplexity int, id string) int
 		SubjectsByCategory            func(childComplexity int, category *model.SubjectCategory) int
@@ -376,8 +376,8 @@ type QueryResolver interface {
 	AllSubjects(ctx context.Context) ([]*model.Subject, error)
 	Folder(ctx context.Context, id string) (*model.Folder, error)
 	TermCount(ctx context.Context) (int32, error)
-	StudysetCount(ctx context.Context, after *string, includePrivate *bool, includeDrafts *bool) (int32, error)
-	StudysetUpdateCount(ctx context.Context, after *string, includePrivate *bool, includeDrafts *bool) (int32, error)
+	StudysetCount(ctx context.Context, after *string) (int32, error)
+	StudysetUpdateCount(ctx context.Context, after *string) (int32, error)
 	SearchStudysetCount(ctx context.Context, q string) (int32, error)
 	MyStudysetCount(ctx context.Context, hideFoldered *bool, includeDrafts *bool) (int32, error)
 	MySavedStudysetCount(ctx context.Context) (int32, error)
@@ -1384,7 +1384,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.StudysetCount(childComplexity, args["after"].(*string), args["includePrivate"].(*bool), args["includeDrafts"].(*bool)), true
+		return e.complexity.Query.StudysetCount(childComplexity, args["after"].(*string)), true
 
 	case "Query.studysetUpdateCount":
 		if e.complexity.Query.StudysetUpdateCount == nil {
@@ -1396,7 +1396,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.StudysetUpdateCount(childComplexity, args["after"].(*string), args["includePrivate"].(*bool), args["includeDrafts"].(*bool)), true
+		return e.complexity.Query.StudysetUpdateCount(childComplexity, args["after"].(*string)), true
 
 	case "Query.studysets":
 		if e.complexity.Query.Studysets == nil {
@@ -2824,16 +2824,6 @@ func (ec *executionContext) field_Query_studysetCount_args(ctx context.Context, 
 		return nil, err
 	}
 	args["after"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "includePrivate", ec.unmarshalOBoolean2ᚖbool)
-	if err != nil {
-		return nil, err
-	}
-	args["includePrivate"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "includeDrafts", ec.unmarshalOBoolean2ᚖbool)
-	if err != nil {
-		return nil, err
-	}
-	args["includeDrafts"] = arg2
 	return args, nil
 }
 
@@ -2845,16 +2835,6 @@ func (ec *executionContext) field_Query_studysetUpdateCount_args(ctx context.Con
 		return nil, err
 	}
 	args["after"] = arg0
-	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "includePrivate", ec.unmarshalOBoolean2ᚖbool)
-	if err != nil {
-		return nil, err
-	}
-	args["includePrivate"] = arg1
-	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "includeDrafts", ec.unmarshalOBoolean2ᚖbool)
-	if err != nil {
-		return nil, err
-	}
-	args["includeDrafts"] = arg2
 	return args, nil
 }
 
@@ -8771,7 +8751,7 @@ func (ec *executionContext) _Query_studysetCount(ctx context.Context, field grap
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Query().StudysetCount(rctx, fc.Args["after"].(*string), fc.Args["includePrivate"].(*bool), fc.Args["includeDrafts"].(*bool))
+		return ec.resolvers.Query().StudysetCount(rctx, fc.Args["after"].(*string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -8826,7 +8806,7 @@ func (ec *executionContext) _Query_studysetUpdateCount(ctx context.Context, fiel
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Query().StudysetUpdateCount(rctx, fc.Args["after"].(*string), fc.Args["includePrivate"].(*bool), fc.Args["includeDrafts"].(*bool))
+		return ec.resolvers.Query().StudysetUpdateCount(rctx, fc.Args["after"].(*string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
